@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fc">
+  <meta name="description" content="Dashboard manajemen pasien klinik yang responsif.">
+  <title>RuangSehat — Dashboard Pasien</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="RuangSehat beranda">
+        <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M13.5 5.5a2.5 2.5 0 0 1 5 0v6h6a2.5 2.5 0 0 1 0 5h-6v6a2.5 2.5 0 0 1-5 0v-6h-6a2.5 2.5 0 0 1 0-5h6z"/></svg></span>
+        <span class="brand-copy"><strong>ruang<span>sehat</span></strong><small>CLINIC MANAGEMENT</small></span>
+      </a>
+      <div class="nav-label">MENU UTAMA</div>
+      <nav class="main-nav" aria-label="Navigasi utama">
+        <a class="nav-item active" href="#dashboard" data-nav="dashboard"><span class="nav-icon">▦</span>Dashboard</a>
+        <a class="nav-item" href="#patients" data-nav="patients"><span class="nav-icon">♙</span>Data Pasien <span class="nav-count" id="nav-count">0</span></a>
+        <a class="nav-item" href="#appointments" data-nav="appointments"><span class="nav-icon">▣</span>Jadwal Kunjungan</a>
+        <a class="nav-item" href="#reports" data-nav="reports"><span class="nav-icon">▤</span>Laporan</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><div class="help-icon">✦</div><strong>Butuh bantuan?</strong><p>Hubungi tim dukungan RuangSehat.</p><a href="mailto:bantuan@ru sehat.example" aria-label="Hubungi dukungan">Hubungi kami <span>↗</span></a></div>
+        <div class="profile"><div class="avatar avatar-violet">DR</div><div class="profile-info"><strong>Dr. Rani Putri</strong><small>Administrator</small></div><button class="icon-button profile-menu" type="button" aria-label="Menu profil">···</button></div>
+      </div>
+    </aside>
+
+    <main class="main-content" id="dashboard">
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menu-toggle" type="button" aria-label="Buka navigasi" aria-expanded="false">☰</button>
+        <div class="breadcrumb">Halaman <span>/</span> <strong>Dashboard</strong></div>
+        <div class="topbar-actions"><div class="today-label" id="today-label"></div><button class="icon-button notification-button" type="button" aria-label="Notifikasi">♧<i></i></button><div class="avatar avatar-violet top-avatar">DR</div></div>
+      </header>
+
+      <div class="page-content">
+        <section class="welcome-row">
+          <div><p class="eyebrow">RINGKASAN KLINIK</p><h1>Selamat pagi, Dr. Rani <span class="wave">✦</span></h1><p class="welcome-subtitle">Berikut ringkasan aktivitas klinik Anda hari ini.</p></div>
+          <button class="button button-primary" type="button" id="open-form"><span class="plus">＋</span> Tambah pasien</button>
+        </section>
+
+        <section class="stats-grid" aria-label="Ringkasan data pasien">
+          <article class="stat-card"><div class="stat-top"><span>Total pasien</span><span class="stat-icon icon-blue">♙</span></div><div class="stat-value" id="total-patients">0</div><div class="stat-foot"><span class="trend">↗</span>Data tersimpan di perangkat ini</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Kunjungan hari ini</span><span class="stat-icon icon-green">▣</span></div><div class="stat-value" id="today-visits">0</div><div class="stat-foot"><span class="status-dot"></span>Pasien terdaftar hari ini</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Pasien baru</span><span class="stat-icon icon-orange">✦</span></div><div class="stat-value" id="new-patients">0</div><div class="stat-foot">Berdasarkan data yang ditambahkan</div></article>
+          <article class="stat-card"><div class="stat-top"><span>Perlu tindak lanjut</span><span class="stat-icon icon-purple">↗</span></div><div class="stat-value" id="follow-up-count">0</div><div class="stat-foot">Pasien dengan status tindak lanjut</div></article>
+        </section>
+
+        <section class="content-card patients-card" id="patients">
+          <div class="section-heading"><div><h2>Pasien terbaru</h2><p>Kelola dan temukan data pasien klinik Anda.</p></div><button class="button button-outline" id="open-form-secondary" type="button">＋ Tambah pasien</button></div>
+          <div class="table-toolbar"><label class="search-box"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Cari nama atau nomor pasien..." aria-label="Cari pasien"></label><label class="filter-select"><span class="sr-only">Filter status pasien</span><select id="status-filter"><option value="all">Semua status</option><option value="Baru">Pasien baru</option><option value="Kontrol">Kontrol</option><option value="Tindak lanjut">Tindak lanjut</option></select></label></div>
+          <div class="table-wrap"><table><thead><tr><th>PASIEN</th><th>NO. PASIEN</th><th>KUNJUNGAN TERAKHIR</th><th>KELUHAN</th><th>STATUS</th><th><span class="sr-only">Aksi</span></th></tr></thead><tbody id="patient-table-body"></tbody></table><div class="empty-state" id="empty-state" hidden><span>⌕</span><strong>Pasien tidak ditemukan</strong><p>Coba ubah kata kunci atau filter pencarian Anda.</p></div></div>
+          <div class="table-footer"><span id="result-count">Menampilkan 0 pasien</span><button class="text-button" type="button" id="clear-data">Hapus semua data</button></div>
+        </section>
+        <p class="privacy-note"><span>ⓘ</span> Data formulir disimpan hanya di browser perangkat ini. Jangan masukkan informasi kesehatan nyata atau sensitif.</p>
+        <footer>© <span id="current-year"></span> RuangSehat. Antarmuka demo untuk pengelolaan klinik.</footer>
+      </div>
+    </main>
+  </div>
+
+  <div class="modal-backdrop" id="patient-modal" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-heading"><div><p class="eyebrow">DATA KUNJUNGAN</p><h2 id="modal-title">Tambah pasien</h2><p>Lengkapi informasi dasar pasien di bawah ini.</p></div><button class="icon-button close-modal" type="button" aria-label="Tutup formulir">×</button></div>
+      <form id="patient-form">
+        <div class="form-grid">
+          <label class="form-field span-two">Nama lengkap <span>*</span><input name="name" type="text" placeholder="Contoh: Andi Pratama" required maxlength="80" autocomplete="name"></label>
+          <label class="form-field">Nomor telepon <span>*</span><input name="phone" type="tel" placeholder="08xxxxxxxxxx" required maxlength="20" autocomplete="tel"></label>
+          <label class="form-field">Jenis kelamin <span>*</span><select name="gender" required><option value="">Pilih jenis kelamin</option><option value="Perempuan">Perempuan</option><option value="Laki-laki">Laki-laki</option><option value="Tidak disebutkan">Tidak disebutkan</option></select></label>
+          <label class="form-field">Tanggal lahir<input name="birthDate" type="date"></label>
+          <label class="form-field">Tanggal kunjungan <span>*</span><input name="visitDate" type="date" required></label>
+          <label class="form-field span-two">Keluhan umum<input name="complaint" type="text" placeholder="Contoh: Pemeriksaan rutin" maxlength="100"></label>
+          <label class="form-field">Status kunjungan<select name="status"><option value="Baru">Pasien baru</option><option value="Kontrol">Kontrol</option><option value="Tindak lanjut">Tindak lanjut</option></select></label>
+        </div>
+        <p class="form-disclaimer">Demo saja: informasi disimpan di penyimpanan lokal browser, tanpa enkripsi atau sinkronisasi.</p>
+        <div class="modal-actions"><button class="button button-outline" id="cancel-form" type="button">Batal</button><button class="button button-primary" type="submit">Simpan pasien</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
