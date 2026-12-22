@@ -1,195 +1,165 @@
-const STORAGE_KEY = 'ruangsehat-patients-v1';
-const palette = [
-  { bg: '#edf3ff', color: '#5980d4' },
-  { bg: '#f2edff', color: '#8168ca' },
-  { bg: '#eaf7f0', color: '#45a87c' },
-  { bg: '#fff2e8', color: '#d78a4c' },
-  { bg: '#eaf5f8', color: '#4b98a8' },
+const form = document.querySelector('#chat-form');
+const input = document.querySelector('#message-input');
+const sendButton = document.querySelector('#send-button');
+const conversation = document.querySelector('#conversation');
+const welcome = document.querySelector('#welcome');
+const messageList = document.querySelector('#message-list');
+const sidebar = document.querySelector('#sidebar');
+const menuToggle = document.querySelector('#menu-toggle');
+let replyTimer;
+let isReplying = false;
+
+const replies = [
+  {
+    match: /\b(tidur|insomnia|susah tidur|sulit tidur|begadang)\b/,
+    text: 'Beberapa kebiasaan sederhana dapat membantu tidur lebih nyaman:\n\n• Usahakan waktu tidur dan bangun yang konsisten.\n• Kurangi kafein menjelang sore dan batasi penggunaan layar sebelum tidur.\n• Buat kamar terasa tenang, gelap, dan nyaman.\n\nJika gangguan tidur berlangsung lama atau mengganggu aktivitas, konsultasikan dengan tenaga kesehatan.',
+  },
+  {
+    match: /\b(makan|nutrisi|gizi|diet|pola makan|seimbang)\b/,
+    text: 'Pola makan seimbang bisa dimulai dengan variasi makanan: sayur dan buah, sumber protein, serta makanan pokok. Minum air sesuai kebutuhan dan pilih perubahan kecil yang terasa realistis untuk rutinitas Anda.\n\nKebutuhan tiap orang bisa berbeda. Untuk kondisi kesehatan tertentu atau rencana diet khusus, mintalah saran dokter atau ahli gizi.',
+  },
+  {
+    match: /\b(stres|cemas|khawatir|panik|tertekan|tenang)\b/,
+    text: 'Saat merasa stres, coba berhenti sejenak dan tarik napas perlahan beberapa kali. Berjalan ringan, menjaga rutinitas istirahat, atau berbicara dengan orang yang dipercaya juga dapat membantu.\n\nJika perasaan ini menetap, terasa berat, atau mengganggu keseharian, pertimbangkan berbicara dengan tenaga kesehatan profesional.',
+  },
+  {
+    match: /\b(dokter|konsultasi|klinik|rumah sakit|periksa)\b/,
+    text: 'Agar konsultasi lebih terarah, Anda bisa menyiapkan:\n\n• Catatan keluhan dan kapan mulai dirasakan.\n• Pertanyaan yang ingin disampaikan.\n• Daftar obat atau suplemen yang sedang digunakan.\n\nSampaikan informasi langsung kepada tenaga kesehatan. Hindari mengirim data pribadi atau dokumen medis di prototipe chat ini.',
+  },
+  {
+    match: /\b(demam|batuk|pilek|pusing|sakit kepala|mual|nyeri|gejala|keluhan)\b/,
+    text: 'Aku bisa membantu dengan informasi umum, tetapi tidak dapat memastikan penyebab keluhan atau memberikan diagnosis. Perhatikan kapan keluhan mulai, apakah memburuk, dan gejala lain yang menyertainya.\n\nJika keluhan terasa berat, memburuk, atau membuat Anda khawatir, hubungi tenaga kesehatan. Untuk keadaan darurat, segera cari pertolongan darurat setempat.',
+  },
+  {
+    match: /\b(olahraga|aktivitas fisik|gerak|kebugaran)\b/,
+    text: 'Aktivitas ringan yang dilakukan rutin—seperti berjalan kaki, peregangan, atau memilih tangga—bisa menjadi awal yang baik. Mulailah bertahap sesuai kemampuan dan sisipkan waktu istirahat.\n\nJika Anda punya kondisi kesehatan atau merasa tidak nyaman saat beraktivitas, mintalah saran tenaga kesehatan sebelum mengubah rutinitas.',
+  },
 ];
-const $ = (selector) => document.querySelector(selector);
-const form = $('#patient-form');
-const modal = $('#patient-modal');
-const tableBody = $('#patient-table-body');
-const searchInput = $('#search-input');
-const statusFilter = $('#status-filter');
-const emptyState = $('#empty-state');
-let toastTimer;
 
-function readPatients() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    return Array.isArray(stored) ? stored.filter((patient) => patient && typeof patient.name === 'string') : [];
-  } catch (error) {
-    console.error('Data pasien lokal tidak dapat dibaca.', error);
-    showToast('Data lokal tidak dapat dibaca. Penyimpanan browser mungkin bermasalah.');
-    return [];
+const emergencyPattern = /\b(sesak napas|sulit bernapas|tidak bisa bernapas|nyeri dada|sakit dada|pingsan|tidak sadarkan diri|kejang|stroke|keracunan|bunuh diri|menyakiti diri|ingin mati)\b/i;
+const emergencyReply = 'Kondisi yang Anda ceritakan mungkin membutuhkan bantuan segera. Hubungi layanan darurat setempat atau minta orang di dekat Anda membantu mencari pertolongan medis sekarang. Jangan menunggu balasan dari chat ini.';
+const defaultReply = 'Aku masih belajar memahami pertanyaan itu. Aku dapat berbagi informasi umum tentang tidur, pola makan, stres, aktivitas fisik, atau persiapan konsultasi.\n\nCoba tanyakan dengan kalimat lain, tanpa mencantumkan nama, alamat, atau informasi pribadi. Untuk saran yang sesuai kondisi Anda, hubungi tenaga kesehatan.';
+
+function getReply(message) {
+  if (emergencyPattern.test(message)) return emergencyReply;
+  const found = replies.find((entry) => entry.match.test(message));
+  return found ? found.text : defaultReply;
+}
+
+function addMessage(role, text) {
+  const message = document.createElement('article');
+  message.className = `message message-${role}`;
+
+  if (role === 'assistant') {
+    const avatar = document.createElement('span');
+    avatar.className = 'message-avatar';
+    avatar.setAttribute('aria-hidden', 'true');
+    avatar.textContent = '✳';
+    message.append(avatar);
+  }
+
+  const content = document.createElement('div');
+  content.className = 'message-content';
+  if (role === 'assistant') {
+    const name = document.createElement('p');
+    name.className = 'message-name';
+    name.textContent = 'TemanSehat';
+    content.append(name);
+  }
+
+  const body = document.createElement('div');
+  body.className = 'message-text';
+  body.textContent = text;
+  content.append(body);
+  message.append(content);
+  messageList.append(message);
+  message.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function setReplying(value) {
+  isReplying = value;
+  input.disabled = value;
+  sendButton.disabled = value || input.value.trim().length === 0;
+  if (value) {
+    const typing = document.createElement('div');
+    typing.className = 'message message-assistant typing-indicator';
+    typing.setAttribute('aria-label', 'TemanSehat sedang menyiapkan balasan');
+    typing.innerHTML = '<span class="message-avatar" aria-hidden="true">✳</span><div class="message-content"><p class="message-name">TemanSehat</p><div class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></div></div>';
+    messageList.append(typing);
+    typing.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 }
 
-let patients = readPatients();
-
-function savePatients() {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
-    return true;
-  } catch (error) {
-    console.error('Data pasien lokal tidak dapat disimpan.', error);
-    showToast('Tidak dapat menyimpan data. Periksa ruang penyimpanan browser.');
-    return false;
-  }
+function submitMessage(text) {
+  const message = text.trim();
+  if (!message || isReplying) return;
+  welcome.hidden = true;
+  addMessage('user', message);
+  input.value = '';
+  resizeInput();
+  setReplying(true);
+  replyTimer = window.setTimeout(() => {
+    messageList.querySelector('.typing-indicator')?.remove();
+    addMessage('assistant', getReply(message));
+    setReplying(false);
+    input.focus();
+  }, 520);
 }
 
-function formatDate(value) {
-  if (!value) return '—';
-  const date = new Date(`${value}T00:00:00`);
-  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
+function resizeInput() {
+  input.style.height = 'auto';
+  input.style.height = `${Math.min(input.scrollHeight, 120)}px`;
 }
 
-function escapeHtml(value) {
-  return String(value ?? '').replace(/[&<>"']/g, (character) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-  })[character]);
+function resetChat() {
+  window.clearTimeout(replyTimer);
+  isReplying = false;
+  input.disabled = false;
+  input.value = '';
+  resizeInput();
+  sendButton.disabled = true;
+  messageList.replaceChildren();
+  welcome.hidden = false;
+  input.focus();
 }
-
-function getInitials(name) {
-  return name.trim().split(/\s+/).slice(0, 2).map((part) => part[0] || '').join('').toUpperCase();
-}
-
-function renderPatients() {
-  const query = searchInput.value.trim().toLocaleLowerCase('id');
-  const selectedStatus = statusFilter.value;
-  const filtered = patients.filter((patient) => {
-    const matchesText = `${patient.name} ${patient.id} ${patient.phone}`.toLocaleLowerCase('id').includes(query);
-    return matchesText && (selectedStatus === 'all' || patient.status === selectedStatus);
-  });
-
-  tableBody.innerHTML = filtered.map((patient) => {
-    const color = palette[patient.name.length % palette.length];
-    const statusClass = patient.status === 'Baru' ? 'status-baru' : patient.status === 'Kontrol' ? 'status-kontrol' : 'status-tindak-lanjut';
-    return `<tr>
-      <td><div class="patient-cell"><span class="patient-avatar" style="background:${color.bg};color:${color.color}">${escapeHtml(getInitials(patient.name))}</span><div><div class="patient-name">${escapeHtml(patient.name)}</div><div class="patient-sub">${escapeHtml(patient.gender || 'Jenis kelamin tidak dicantumkan')}</div></div></div></td>
-      <td class="patient-id">${escapeHtml(patient.id)}</td>
-      <td>${escapeHtml(formatDate(patient.visitDate))}</td>
-      <td>${escapeHtml(patient.complaint || '—')}</td>
-      <td><span class="status-pill ${statusClass}">${escapeHtml(patient.status)}</span></td>
-      <td><button class="row-action" type="button" data-delete="${escapeHtml(patient.id)}" aria-label="Hapus data ${escapeHtml(patient.name)}">···</button></td>
-    </tr>`;
-  }).join('');
-  emptyState.hidden = filtered.length !== 0;
-  tableBody.closest('table').hidden = filtered.length === 0;
-  $('#result-count').textContent = `Menampilkan ${filtered.length} dari ${patients.length} pasien`;
-  $('#total-patients').textContent = patients.length;
-  $('#nav-count').textContent = patients.length;
-
-  const today = new Date().toISOString().slice(0, 10);
-  $('#today-visits').textContent = patients.filter((patient) => patient.visitDate === today).length;
-  $('#new-patients').textContent = patients.filter((patient) => patient.status === 'Baru').length;
-  $('#follow-up-count').textContent = patients.filter((patient) => patient.status === 'Tindak lanjut').length;
-}
-
-function showToast(message) {
-  const toast = $('#toast');
-  toast.textContent = message;
-  toast.classList.add('show');
-  window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast.classList.remove('show'), 3200);
-}
-
-function openModal() {
-  form.reset();
-  form.elements.visitDate.value = new Date().toISOString().slice(0, 10);
-  modal.hidden = false;
-  document.body.style.overflow = 'hidden';
-  form.elements.name.focus();
-}
-
-function closeModal() {
-  modal.hidden = true;
-  document.body.style.overflow = '';
-}
-
-function createPatientId() {
-  const datePart = new Date().toISOString().slice(2, 10).replaceAll('-', '');
-  const randomPart = Math.random().toString(36).slice(2, 6).toUpperCase();
-  return `PS-${datePart}-${randomPart}`;
-}
-
-$('#open-form').addEventListener('click', openModal);
-$('#open-form-secondary').addEventListener('click', openModal);
-$('#cancel-form').addEventListener('click', closeModal);
-$('.close-modal').addEventListener('click', closeModal);
-modal.addEventListener('click', (event) => { if (event.target === modal) closeModal(); });
-document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && !modal.hidden) closeModal(); });
-searchInput.addEventListener('input', renderPatients);
-statusFilter.addEventListener('change', renderPatients);
 
 form.addEventListener('submit', (event) => {
   event.preventDefault();
-  if (!form.reportValidity()) return;
-  const values = new FormData(form);
-  const patient = {
-    id: createPatientId(),
-    name: String(values.get('name')).trim(),
-    phone: String(values.get('phone')).trim(),
-    gender: String(values.get('gender')),
-    birthDate: String(values.get('birthDate')),
-    visitDate: String(values.get('visitDate')),
-    complaint: String(values.get('complaint')).trim(),
-    status: String(values.get('status')),
-  };
-  patients = [patient, ...patients];
-  if (!savePatients()) {
-    patients = patients.filter((entry) => entry.id !== patient.id);
-    return;
-  }
-  renderPatients();
-  closeModal();
-  showToast('Data pasien berhasil ditambahkan.');
+  submitMessage(input.value);
 });
 
-tableBody.addEventListener('click', (event) => {
-  const deleteButton = event.target.closest('[data-delete]');
-  if (!deleteButton) return;
-  const patient = patients.find((entry) => entry.id === deleteButton.dataset.delete);
-  if (!patient || !window.confirm(`Hapus data ${patient.name} dari browser ini?`)) return;
-  patients = patients.filter((entry) => entry.id !== patient.id);
-  if (!savePatients()) {
-    patients.push(patient);
-    return;
-  }
-  renderPatients();
-  showToast('Data pasien telah dihapus.');
+input.addEventListener('input', () => {
+  resizeInput();
+  sendButton.disabled = isReplying || input.value.trim().length === 0;
 });
 
-$('#clear-data').addEventListener('click', () => {
-  if (patients.length === 0) return showToast('Belum ada data pasien untuk dihapus.');
-  if (!window.confirm('Hapus semua data pasien yang tersimpan di browser ini?')) return;
-  const previousPatients = patients;
-  patients = [];
-  if (!savePatients()) {
-    patients = previousPatients;
-    return;
-  }
-  renderPatients();
-  showToast('Semua data pasien telah dihapus.');
-});
-
-$('#menu-toggle').addEventListener('click', () => {
-  const isOpen = $('#sidebar').classList.toggle('open');
-  $('#menu-toggle').setAttribute('aria-expanded', String(isOpen));
-});
-$('.main-nav').addEventListener('click', (event) => {
-  const link = event.target.closest('[data-nav]');
-  if (!link) return;
-  $('.main-nav .active')?.classList.remove('active');
-  link.classList.add('active');
-  if (window.innerWidth <= 760) {
-    $('#sidebar').classList.remove('open');
-    $('#menu-toggle').setAttribute('aria-expanded', 'false');
+input.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter' && !event.shiftKey) {
+    event.preventDefault();
+    form.requestSubmit();
   }
 });
 
-const today = new Date();
-$('#today-label').textContent = new Intl.DateTimeFormat('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(today);
-$('#current-year').textContent = today.getFullYear();
-renderPatients();
+document.querySelectorAll('[data-prompt]').forEach((button) => {
+  button.addEventListener('click', () => {
+    sidebar.classList.remove('open');
+    menuToggle.setAttribute('aria-expanded', 'false');
+    submitMessage(button.dataset.prompt);
+  });
+});
+
+document.querySelectorAll('#new-chat, #reset-chat').forEach((button) => {
+  button.addEventListener('click', resetChat);
+});
+
+menuToggle.addEventListener('click', () => {
+  const isOpen = sidebar.classList.toggle('open');
+  menuToggle.setAttribute('aria-expanded', String(isOpen));
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && sidebar.classList.contains('open')) {
+    sidebar.classList.remove('open');
+    menuToggle.setAttribute('aria-expanded', 'false');
+  }
+});
