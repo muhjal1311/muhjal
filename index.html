@@ -3,41 +3,60 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8fc">
-  <meta name="description" content="TemanSehat adalah prototipe asisten informasi kesehatan yang ramah dan mudah digunakan.">
-  <title>TemanSehat — Asisten Kesehatan</title>
+  <meta name="theme-color" content="#f5f8f6">
+  <meta name="description" content="Muhjal — demo lokal asisten operasional rumah sakit yang responsif.">
+  <title>Muhjal — Asisten Rumah Sakit</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
 </head>
 <body>
-  <div class="app-shell">
-    <aside class="sidebar" id="sidebar">
-      <a class="brand" href="#" aria-label="TemanSehat, beranda">
+  <div class="login-screen" id="login-screen">
+    <section class="login-card" aria-labelledby="login-title">
+      <a class="brand login-brand" href="#" aria-label="Muhjal, beranda">
         <span class="brand-mark" aria-hidden="true">✳</span>
-        <span class="brand-copy"><strong>teman<span>sehat</span></strong><small>ASISTEN KESEHATAN</small></span>
+        <span class="brand-copy"><strong>muhjal</strong><small>HOSPITAL ASSISTANT</small></span>
       </a>
+      <p class="eyebrow">RUANG KERJA DIGITAL</p>
+      <h1 id="login-title">Selamat datang di Muhjal</h1>
+      <p class="login-copy">Masuk ke demo asisten operasional rumah sakit. Gunakan akun contoh; jangan masukkan data pasien nyata.</p>
+      <form class="login-form" id="login-form">
+        <label for="login-email">Email demo</label>
+        <input id="login-email" name="email" type="email" autocomplete="username" required value="admin@muhjal.local">
+        <label for="login-password">Kata sandi demo</label>
+        <input id="login-password" name="password" type="password" autocomplete="current-password" required value="admin123">
+        <button class="primary-button full-button" type="submit">Masuk ke demo <span aria-hidden="true">→</span></button>
+        <p class="login-error" id="login-error" role="alert" hidden></p>
+      </form>
+      <div class="demo-accounts">
+        <strong>Akun yang tersedia</strong>
+        <button class="account-choice" type="button" data-email="admin@muhjal.local" data-password="admin123"><span class="role-icon admin-icon">A</span><span><b>Admin</b><small>admin@muhjal.local · admin123</small></span><span class="choice-arrow">↗</span></button>
+        <button class="account-choice" type="button" data-email="staf@muhjal.local" data-password="staf123"><span class="role-icon staff-icon">S</span><span><b>Staf</b><small>staf@muhjal.local · staf123</small></span><span class="choice-arrow">↗</span></button>
+      </div>
+      <p class="login-notice"><span aria-hidden="true">ⓘ</span> Demo lokal, bukan sistem rumah sakit produksi. Data contoh tersimpan di browser ini.</p>
+    </section>
+  </div>
 
-      <button class="new-chat" id="new-chat" type="button"><span aria-hidden="true">＋</span> Mulai percakapan baru</button>
-
-      <div class="nav-label">BANTUAN CEPAT</div>
-      <nav class="quick-nav" aria-label="Topik bantuan">
-        <button class="quick-item" type="button" data-prompt="Apa yang bisa saya lakukan untuk tidur lebih nyenyak?"><span>☾</span> Tidur lebih baik</button>
-        <button class="quick-item" type="button" data-prompt="Bagaimana cara menjaga pola makan seimbang?"><span>◉</span> Pola makan sehat</button>
-        <button class="quick-item" type="button" data-prompt="Bagaimana cara mengelola stres sehari-hari?"><span>♡</span> Kelola stres</button>
-        <button class="quick-item" type="button" data-prompt="Apa yang perlu saya siapkan sebelum konsultasi ke dokter?"><span>＋</span> Persiapan konsultasi</button>
+  <div class="app-shell" id="app-shell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#" aria-label="Muhjal, beranda" data-view="dashboard">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span class="brand-copy"><strong>muhjal</strong><small>HOSPITAL ASSISTANT</small></span>
+      </a>
+      <div class="workspace-label">WORKSPACE <span class="demo-pill">DEMO</span></div>
+      <nav class="side-nav" aria-label="Navigasi utama">
+        <button class="nav-item active" type="button" data-view="dashboard"><span aria-hidden="true">▦</span> Ringkasan <kbd>⌂</kbd></button>
+        <button class="nav-item" type="button" data-view="chat"><span aria-hidden="true">✳</span> Asisten AI <span class="nav-badge">BETA</span></button>
+        <button class="nav-item" type="button" data-view="documents"><span aria-hidden="true">▤</span> Analisis dokumen</button>
+        <button class="nav-item" type="button" data-view="reports"><span aria-hidden="true">▧</span> Laporan</button>
+        <button class="nav-item admin-only" type="button" data-view="users"><span aria-hidden="true">♧</span> Pengguna</button>
       </nav>
-
       <div class="sidebar-bottom">
-        <div class="privacy-card">
-          <span class="privacy-icon" aria-hidden="true">◇</span>
-          <strong>Privasi Anda penting</strong>
-          <p>Jangan bagikan nama, alamat, atau informasi pribadi di chat ini.</p>
-        </div>
+        <div class="privacy-card"><span class="privacy-icon" aria-hidden="true">◇</span><strong>Privasi &amp; keselamatan</strong><p>Gunakan data sintetis saja. Jangan masukkan informasi pasien nyata.</p></div>
         <div class="profile">
-          <div class="profile-avatar" aria-hidden="true">TS</div>
-          <div class="profile-info"><strong>TemanSehat</strong><small>Asisten informasi kesehatan</small></div>
-          <span class="online-dot" aria-label="Siap membantu"></span>
+          <div class="profile-avatar" id="profile-avatar">M</div>
+          <div class="profile-info"><strong id="profile-name">Muhjal</strong><small id="profile-role">Admin demo</small></div>
+          <button class="logout-button" id="logout-button" type="button" aria-label="Keluar" title="Keluar">↪</button>
         </div>
       </div>
     </aside>
@@ -45,38 +64,112 @@
     <main class="main-content">
       <header class="topbar">
         <button class="icon-button mobile-menu" id="menu-toggle" type="button" aria-label="Buka navigasi" aria-expanded="false">☰</button>
-        <div class="mobile-brand"><span class="brand-mark" aria-hidden="true">✳</span><strong>teman<span>sehat</span></strong></div>
-        <div class="topbar-status"><span class="online-dot"></span> Siap membantu <span class="status-divider">·</span> <span>Informasi umum</span></div>
-        <button class="icon-button reset-button" id="reset-chat" type="button" aria-label="Mulai percakapan baru" title="Mulai percakapan baru">↻</button>
+        <div class="mobile-brand"><span class="brand-mark" aria-hidden="true">✳</span><strong>muhjal</strong></div>
+        <div class="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong id="page-title">Ringkasan</strong></div>
+        <div class="topbar-actions"><span class="local-status"><i aria-hidden="true"></i> Mode demo lokal</span><span class="topbar-divider"></span><span class="today-label" id="today-label"></span></div>
       </header>
 
-      <section class="chat-layout" aria-label="Percakapan dengan TemanSehat">
-        <div class="conversation" id="conversation" aria-live="polite" aria-relevant="additions text">
-          <div class="welcome" id="welcome">
-            <div class="welcome-icon" aria-hidden="true"><span>✳</span></div>
-            <p class="eyebrow">TEMAN SEHAT ANDA</p>
-            <h1>Hai, ada yang bisa<br>aku bantu hari ini?</h1>
-            <p class="welcome-copy">Tanyakan hal seputar kesehatan dan kebiasaan sehari-hari. Aku akan membantu dengan informasi umum yang mudah dipahami.</p>
-            <div class="suggestions" aria-label="Contoh pertanyaan">
-              <button class="suggestion-card" type="button" data-prompt="Apa yang bisa saya lakukan untuk tidur lebih nyenyak?"><span class="suggestion-icon lavender">☾</span><span><strong>Tips tidur lebih nyenyak</strong><small>Bangun kebiasaan istirahat yang baik</small></span><span class="suggestion-arrow">↗</span></button>
-              <button class="suggestion-card" type="button" data-prompt="Bagaimana cara menjaga pola makan seimbang?"><span class="suggestion-icon mint">◉</span><span><strong>Pola makan seimbang</strong><small>Mulai dari pilihan sederhana setiap hari</small></span><span class="suggestion-arrow">↗</span></button>
-              <button class="suggestion-card" type="button" data-prompt="Bagaimana cara mengelola stres sehari-hari?"><span class="suggestion-icon peach">♡</span><span><strong>Mengelola stres</strong><small>Temukan cara untuk merasa lebih tenang</small></span><span class="suggestion-arrow">↗</span></button>
-              <button class="suggestion-card" type="button" data-prompt="Apa yang perlu saya siapkan sebelum konsultasi ke dokter?"><span class="suggestion-icon blue">＋</span><span><strong>Persiapan konsultasi</strong><small>Catat hal penting sebelum bertemu dokter</small></span><span class="suggestion-arrow">↗</span></button>
-            </div>
+      <div class="page-content">
+        <section class="app-view active-view" id="view-dashboard" aria-labelledby="dashboard-title">
+          <div class="page-heading">
+            <div><p class="eyebrow" id="dashboard-eyebrow">DASHBOARD ADMIN</p><h1 id="dashboard-title">Selamat <span id="greeting-daypart">pagi</span>, <span id="greeting-name">Muhjal</span> <span aria-hidden="true">✦</span></h1><p>Ringkasan aktivitas operasional rumah sakit hari ini.</p></div>
+            <button class="secondary-button" type="button" data-view="reports"><span aria-hidden="true">＋</span> Buat laporan</button>
           </div>
-          <div class="message-list" id="message-list"></div>
-        </div>
+          <div class="demo-banner"><span class="banner-icon" aria-hidden="true">ⓘ</span><div><strong>Lingkungan demo dengan data sintetis</strong><p>Angka, aktivitas, dan pengguna di halaman ini hanya contoh. Bukan data operasional atau rekam medis nyata.</p></div><span class="banner-tag">LOKAL</span></div>
+          <div class="metric-grid">
+            <article class="metric-card"><div class="metric-top"><span>Kunjungan hari ini</span><span class="metric-icon mint">↗</span></div><strong>128</strong><small><b class="positive">+8.2%</b> <span>dari periode sebelumnya</span></small><div class="mini-chart chart-green"><i style="height:34%"></i><i style="height:49%"></i><i style="height:41%"></i><i style="height:66%"></i><i style="height:52%"></i><i style="height:78%"></i><i style="height:92%"></i></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Waktu tunggu rata-rata</span><span class="metric-icon blue">◷</span></div><strong>24 <small>mnt</small></strong><small><b class="positive">−3 mnt</b> <span>dari periode sebelumnya</span></small><div class="mini-chart chart-blue"><i style="height:80%"></i><i style="height:65%"></i><i style="height:72%"></i><i style="height:52%"></i><i style="height:59%"></i><i style="height:38%"></i><i style="height:30%"></i></div></article>
+            <article class="metric-card"><div class="metric-top"><span>Tempat tidur tersedia</span><span class="metric-icon violet">▦</span></div><strong>32 <small>/ 48</small></strong><small><span>Kapasitas contoh unit rawat inap</span></small><div class="capacity-bar"><i></i></div><small class="capacity-note">67% terisi <span>·</span> data simulasi</small></article>
+            <article class="metric-card"><div class="metric-top"><span>Permintaan administrasi</span><span class="metric-icon amber">▤</span></div><strong>16</strong><small><b class="warning">4 menunggu</b> <span>tinjauan staf</span></small><div class="metric-bottom-note">Pembaruan aktivitas demo <span>•</span> 09:42</div></article>
+          </div>
+          <div class="dashboard-grid">
+            <article class="panel activity-panel">
+              <div class="panel-heading"><div><h2>Aktivitas terbaru</h2><p>Contoh aktivitas administratif</p></div><button class="text-button" type="button" data-view="reports">Lihat laporan <span aria-hidden="true">→</span></button></div>
+              <div class="activity-list">
+                <div class="activity-row"><span class="activity-icon mint">▧</span><div><strong>Rekap operasional harian dibuat</strong><small>Administrasi · Unit Rawat Jalan</small></div><time>09:42</time><span class="status-chip complete">Selesai</span></div>
+                <div class="activity-row"><span class="activity-icon blue">▤</span><div><strong>Dokumen kebijakan dianalisis</strong><small>Administrasi · Dokumen contoh</small></div><time>09:16</time><span class="status-chip reviewed">Ditinjau</span></div>
+                <div class="activity-row"><span class="activity-icon violet">♧</span><div><strong>Jadwal staf diperbarui</strong><small>Manajemen · Unit Pendaftaran</small></div><time>08:54</time><span class="status-chip complete">Selesai</span></div>
+                <div class="activity-row"><span class="activity-icon amber">◷</span><div><strong>Ringkasan antrean disiapkan</strong><small>Administrasi · Unit Farmasi</small></div><time>08:32</time><span class="status-chip waiting">Ditinjau</span></div>
+              </div>
+              <p class="panel-footnote">Seluruh nama dan aktivitas pada tampilan ini bersifat fiktif.</p>
+            </article>
+            <aside class="panel assistant-card">
+              <div class="assistant-orb" aria-hidden="true">✳</div><span class="mini-label">ASISTEN MUHJAL</span><h2>Ubah pekerjaan rutin jadi lebih ringan.</h2><p>Tanya hal administratif, ringkas dokumen, atau buat draf laporan dalam ruang demo lokal.</p>
+              <button class="primary-button" type="button" data-view="chat">Mulai percakapan <span aria-hidden="true">→</span></button>
+              <div class="assistant-card-footer"><span class="local-dot"></span> Respons simulasi · bukan layanan AI langsung</div>
+            </aside>
+          </div>
+          <div class="section-heading"><div><h2>Akses cepat</h2><p>Pilih alat yang ingin digunakan</p></div></div>
+          <div class="quick-card-grid">
+            <button class="quick-card" type="button" data-view="chat"><span class="quick-card-icon mint">✳</span><span><strong>Chat asisten</strong><small>Informasi dan alur administrasi</small></span><span class="quick-arrow">↗</span></button>
+            <button class="quick-card" type="button" data-view="documents"><span class="quick-card-icon blue">▤</span><span><strong>Analisis dokumen</strong><small>Ringkas PDF dan berkas teks</small></span><span class="quick-arrow">↗</span></button>
+            <button class="quick-card" type="button" data-view="reports"><span class="quick-card-icon violet">▧</span><span><strong>Buat laporan</strong><small>Susun draf operasional demo</small></span><span class="quick-arrow">↗</span></button>
+          </div>
+        </section>
 
-        <div class="composer-area">
-          <form class="composer" id="chat-form">
-            <label class="sr-only" for="message-input">Tulis pertanyaan Anda</label>
-            <textarea id="message-input" name="message" rows="1" maxlength="1000" placeholder="Tulis pertanyaan seputar kesehatan..." required></textarea>
-            <button class="send-button" id="send-button" type="submit" aria-label="Kirim pesan" disabled><span aria-hidden="true">↑</span></button>
-          </form>
-          <p class="disclaimer"><span aria-hidden="true">ⓘ</span> Informasi umum, bukan diagnosis atau pengganti konsultasi tenaga kesehatan.</p>
-        </div>
-      </section>
+        <section class="app-view" id="view-chat" aria-labelledby="chat-title" hidden>
+          <div class="page-heading compact-heading"><div><p class="eyebrow">ASISTEN MUHJAL</p><h1 id="chat-title">Chat asisten</h1><p>Diskusikan alur kerja dan informasi administratif rumah sakit.</p></div><button class="secondary-button" id="clear-chat" type="button">↻ <span>Chat baru</span></button></div>
+          <div class="notice-card safety-notice"><span class="notice-icon" aria-hidden="true">ⓘ</span><p><strong>Simulasi lokal, bukan AI klinis.</strong> Jangan masukkan data pasien. Jawaban hanya dukungan informasi umum dan administratif; keputusan klinis wajib diverifikasi tenaga kesehatan.</p></div>
+          <div class="chat-panel">
+            <div class="chat-history" id="chat-history" aria-live="polite" aria-relevant="additions text"></div>
+            <form class="chat-composer" id="chat-form"><label class="sr-only" for="message-input">Tulis pertanyaan administratif</label><textarea id="message-input" name="message" rows="1" maxlength="1000" placeholder="Contoh: bantu susun daftar persiapan rapat..." required></textarea><button class="send-button" id="send-button" type="submit" aria-label="Kirim pesan" disabled>↑</button></form>
+            <p class="composer-footnote">Jangan masukkan nama, nomor rekam medis, atau data pribadi pasien.</p>
+          </div>
+          <div class="chat-prompts"><button type="button" data-prompt="Bantu buat daftar persiapan rapat koordinasi unit.">Daftar persiapan rapat <span>↗</span></button><button type="button" data-prompt="Apa saja bagian umum dalam laporan operasional harian?">Struktur laporan harian <span>↗</span></button><button type="button" data-prompt="Buat contoh pesan pengingat jadwal staf.">Contoh pengingat jadwal <span>↗</span></button></div>
+        </section>
+
+        <section class="app-view" id="view-documents" aria-labelledby="documents-title" hidden>
+          <div class="page-heading compact-heading"><div><p class="eyebrow">RUANG KERJA DOKUMEN</p><h1 id="documents-title">Analisis dokumen</h1><p>Ekstrak teks dan susun ringkasan awal secara lokal di browser.</p></div><span class="view-pill">PEMROSESAN LOKAL</span></div>
+          <div class="notice-card safety-notice"><span class="notice-icon" aria-hidden="true">◇</span><p><strong>Privasi dokumen.</strong> Berkas tidak diunggah atau disimpan. Gunakan hanya materi sintetis/non-sensitif; jangan pilih rekam medis atau dokumen pasien. Ringkasan bukan penilaian klinis dan perlu diverifikasi.</p></div>
+          <div class="document-layout">
+            <div class="panel upload-panel">
+              <div class="panel-heading"><div><h2>Pilih dokumen</h2><p>PDF, DOCX, TXT, MD, atau CSV · maksimal 15 MB</p></div><span class="upload-mark" aria-hidden="true">↑</span></div>
+              <label class="drop-zone" for="document-input" id="drop-zone"><span class="upload-illustration" aria-hidden="true">▤</span><strong>Seret berkas ke sini</strong><span>atau klik untuk memilih dari perangkat</span><small>Pemrosesan dilakukan di browser ini</small></label>
+              <input class="sr-only" id="document-input" type="file" accept=".pdf,.docx,.txt,.md,.csv,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,text/plain,text/markdown,text/csv">
+              <p class="form-error" id="document-error" role="alert" hidden></p>
+              <div class="local-file-row" id="selected-file" hidden><span class="file-icon">▤</span><span><strong id="file-name"></strong><small id="file-meta"></small></span><button class="icon-button" id="remove-file" type="button" aria-label="Hapus dokumen">×</button></div>
+              <button class="primary-button full-button" id="analyze-button" type="button" disabled>Analisis dokumen <span aria-hidden="true">→</span></button>
+              <p class="upload-footnote">Untuk DOCX/PDF, pemuat pustaka analisis dapat diambil dari CDN. Isi dokumen tetap diproses di perangkat dan tidak dikirim ke CDN.</p>
+            </div>
+            <article class="panel document-result" id="document-result">
+              <div class="empty-result"><span class="empty-result-icon">✳</span><h2>Ringkasan dokumen muncul di sini</h2><p>Pilih berkas yang tidak sensitif untuk membuat ringkasan awal dan meninjau teks yang berhasil dibaca.</p><span class="result-demo-tag">ANALISIS SIMULASI LOKAL</span></div>
+            </article>
+          </div>
+          <div class="notice-card verification-notice"><span aria-hidden="true">!</span><p>Ekstraksi teks dan ringkasan otomatis dapat tidak lengkap atau keliru. Verifikasi dokumen sumber; semua konten klinis wajib diperiksa tenaga kesehatan.</p></div>
+        </section>
+
+        <section class="app-view" id="view-reports" aria-labelledby="reports-title" hidden>
+          <div class="page-heading compact-heading"><div><p class="eyebrow">DOKUMEN OPERASIONAL</p><h1 id="reports-title">Laporan</h1><p>Buat draf ringkasan dari indikator operasional sintetis.</p></div><span class="view-pill">DATA SINTETIS</span></div>
+          <div class="notice-card safety-notice"><span class="notice-icon" aria-hidden="true">ⓘ</span><p><strong>Konten laporan adalah contoh.</strong> Draf dibuat lokal dari data simulasi, bukan database rumah sakit. Periksa dan sesuaikan sebelum digunakan; data klinis harus diverifikasi tenaga kesehatan.</p></div>
+          <div class="report-layout">
+            <form class="panel report-form" id="report-form">
+              <div class="panel-heading"><div><h2>Konfigurasi laporan</h2><p>Isi informasi non-sensitif untuk membuat draf.</p></div></div>
+              <label for="report-type">Jenis laporan</label><select id="report-type" name="type"><option value="operasional">Ringkasan operasional</option><option value="rapat">Catatan rapat koordinasi</option><option value="jadwal">Ringkasan jadwal staf</option></select>
+              <label for="report-period">Periode laporan</label><input id="report-period" name="period" type="text" maxlength="60" value="Hari ini">
+              <label for="report-notes">Catatan tambahan <span>opsional</span></label><textarea id="report-notes" name="notes" rows="4" maxlength="500" placeholder="Tambahkan konteks administratif tanpa informasi pasien..."></textarea>
+              <button class="primary-button full-button" type="submit">Buat draf laporan <span aria-hidden="true">→</span></button>
+            </form>
+            <article class="panel report-preview" id="report-preview">
+              <div class="empty-result"><span class="empty-result-icon">▧</span><h2>Pratinjau laporan</h2><p>Draf laporan yang dibuat akan tampil di area ini. Laporan dapat disimpan di browser atau diunduh.</p></div>
+            </article>
+          </div>
+          <div class="section-heading reports-list-heading"><div><h2>Laporan tersimpan</h2><p>Draf lokal pada perangkat ini</p></div></div>
+          <div class="saved-reports" id="saved-reports"></div>
+        </section>
+
+        <section class="app-view" id="view-users" aria-labelledby="users-title" hidden>
+          <div class="page-heading compact-heading"><div><p class="eyebrow">PENGELOLAAN AKSES</p><h1 id="users-title">Pengguna demo</h1><p>Kelola daftar akun contoh untuk pengalaman demonstrasi.</p></div><span class="view-pill">ADMIN DEMO</span></div>
+          <div class="notice-card safety-notice"><span class="notice-icon" aria-hidden="true">ⓘ</span><p><strong>Bukan manajemen identitas produksi.</strong> Daftar ini tersimpan di browser tanpa kata sandi aman, kontrol akses server, atau audit log.</p></div>
+          <div class="user-summary-grid"><article class="metric-card"><div class="metric-top"><span>Total pengguna demo</span><span class="metric-icon mint">♧</span></div><strong id="user-count">0</strong><small>Termasuk akun contoh</small></article><article class="metric-card"><div class="metric-top"><span>Peran tersedia</span><span class="metric-icon violet">◇</span></div><strong>2</strong><small>Admin dan staf</small></article></div>
+          <div class="panel users-panel">
+            <div class="panel-heading"><div><h2>Daftar pengguna</h2><p>Identitas fiktif untuk demonstrasi</p></div></div>
+            <form class="add-user-form" id="add-user-form"><label class="sr-only" for="new-user-name">Nama pengguna demo</label><input id="new-user-name" name="name" type="text" maxlength="40" placeholder="Nama pengguna demo" required><label class="sr-only" for="new-user-email">Email demo</label><input id="new-user-email" name="email" type="email" maxlength="80" placeholder="email@contoh.local" required><label class="sr-only" for="new-user-role">Peran</label><select id="new-user-role" name="role"><option value="staff">Staf</option><option value="admin">Admin</option></select><button class="primary-button" type="submit">＋ Tambah demo</button></form>
+            <div class="table-wrap"><table class="data-table"><thead><tr><th>Nama</th><th>Email demo</th><th>Peran</th><th>Status</th><th><span class="sr-only">Tindakan</span></th></tr></thead><tbody id="users-table-body"></tbody></table></div>
+          </div>
+        </section>
+      </div>
     </main>
   </div>
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
 </body>
 </html>
